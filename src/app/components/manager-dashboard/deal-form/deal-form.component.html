@@ -1,0 +1,68 @@
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <button class="btn-back" (click)="cancel()">
+        <i class="fas fa-arrow-left"></i> Назад
+      </button>
+      <h2>{{ isEditMode ? 'Редактирование сделки' : 'Новая сделка' }}</h2>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label>Клиент *</label>
+        <select [(ngModel)]="formData.clientId" name="clientId" required>
+          <option [value]="0" disabled>-- Выберите клиента --</option>
+          <option *ngFor="let client of clients" [value]="client.id">
+            {{ client.fullName }} ({{ client.email || 'нет email' }})
+          </option>
+        </select>
+        <div *ngIf="loadingClients" class="loading-text">
+          <i class="fas fa-spinner fa-spin"></i> Загрузка клиентов...
+        </div>
+        <div *ngIf="clients.length === 0 && !loadingClients" class="warning-text">
+          ⚠️ Нет клиентов. 
+          <a href="javascript:void(0)" (click)="createTestClient()">Создать тестового клиента</a>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Название сделки *</label>
+        <input 
+          type="text" 
+          [(ngModel)]="formData.title" 
+          name="title"
+          placeholder="Например: Разработка CRM-модуля"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Плановая сумма (₽)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="formData.plannedAmount" 
+          name="plannedAmount"
+          placeholder="Сумма в рублях">
+      </div>
+
+      <div class="form-group">
+        <label>Комментарий</label>
+        <textarea 
+          [(ngModel)]="formData.comment" 
+          name="comment"
+          rows="3"
+          placeholder="Дополнительная информация..."></textarea>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()">Отмена</button>
+        <button type="submit" class="btn-primary" [disabled]="loading || loadingClients">
+          {{ loading ? 'Создание...' : 'Создать сделку' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

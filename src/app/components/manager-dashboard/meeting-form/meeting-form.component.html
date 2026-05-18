@@ -1,0 +1,152 @@
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <button class="btn-back" (click)="cancel()">
+        <i class="fas fa-arrow-left"></i> Назад
+      </button>
+      <h2><i class="fas fa-calendar-plus"></i> {{ isEditMode ? 'Редактирование встречи' : 'Назначить встречу' }}</h2>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <!-- Выбор сделки -->
+      <div class="form-group">
+        <label>Сделка *</label>
+        <select [(ngModel)]="formData.dealId" name="dealId" required>
+          <option [value]="0" disabled>-- Выберите сделку --</option>
+          <option *ngFor="let deal of deals" [value]="deal.id">
+            {{ deal.dealNumber }} - {{ deal.title }} ({{ deal.clientName }})
+          </option>
+        </select>
+      </div>
+
+      <!-- Тема встречи -->
+      <div class="form-group">
+        <label>Тема встречи *</label>
+        <input 
+          type="text" 
+          [(ngModel)]="formData.title" 
+          name="title"
+          placeholder="Например: Обсуждение технического задания"
+          required>
+      </div>
+
+      <!-- Тип встречи -->
+      <div class="form-group">
+        <label>Тип встречи *</label>
+        <div class="type-buttons">
+          <button 
+            *ngFor="let type of meetingTypes"
+            type="button"
+            class="type-btn"
+            [class.active]="formData.type === type.value"
+            (click)="formData.type = type.value; onTypeChange()">
+            <i [class]="type.icon"></i> {{ type.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Дата и время -->
+      <div class="form-row">
+        <div class="form-group half" [class.has-error]="startTimeError">
+          <label>Дата и время начала *</label>
+          <input 
+            type="datetime-local" 
+            [(ngModel)]="formData.startTime"
+            (change)="validateDates()"
+            name="startTime"
+            required>
+        </div>
+        <div class="form-group half" [class.has-error]="endTimeError">
+          <label>Дата и время окончания *</label>
+          <input 
+            type="datetime-local" 
+            [(ngModel)]="formData.endTime"
+            (change)="validateDates()"
+            name="endTime"
+            required>
+        </div>
+      </div>
+
+      <!-- Место проведения (для офлайн) -->
+      <div class="form-group" *ngIf="formData.type === 0">
+        <label>Место проведения</label>
+        <input 
+          type="text" 
+          [(ngModel)]="formData.location" 
+          name="location"
+          placeholder="Адрес, кабинет, ссылка на карту">
+      </div>
+
+      <!-- Ссылка на видеоконференцию (для онлайн) -->
+      <div class="form-group" *ngIf="formData.type === 1">
+        <label>Ссылка на видеоконференцию</label>
+        <input 
+          type="url" 
+          [(ngModel)]="formData.videoLink" 
+          name="videoLink"
+          placeholder="https://zoom.us/... или https://telemost.yandex.ru/...">
+      </div>
+
+      <!-- Участники -->
+      <div class="form-group">
+        <label>Участники</label>
+        <div class="participants-list">
+          <label *ngFor="let user of users" class="participant-item">
+            <input 
+              type="checkbox" 
+              [checked]="isParticipantSelected(user.id)"
+              (change)="toggleParticipant(user.id, $event)">
+            <span>{{ user.fullName || user.email }}</span>
+            <small *ngIf="user.id === currentUser?.id">(вы)</small>
+          </label>
+        </div>
+      </div>
+
+      <!-- Напоминания -->
+      <div class="form-group">
+        <label>Напоминания</label>
+        <div class="reminder-options">
+          <label *ngFor="let reminder of reminderOptions" class="reminder-item">
+            <input 
+              type="checkbox" 
+              [checked]="isReminderSelected(reminder.value)"
+              (change)="toggleReminder(reminder.value, $event)">
+            {{ reminder.label }}
+          </label>
+        </div>
+      </div>
+
+      <!-- Комментарий -->
+      <div class="form-group">
+        <label>Комментарий</label>
+        <textarea 
+          [(ngModel)]="formData.comment" 
+          name="comment"
+          rows="3"
+          placeholder="Дополнительная информация..."></textarea>
+      </div>
+
+      <!-- Итоги встречи (только для редактирования) -->
+      <div class="form-group" *ngIf="isEditMode">
+        <label>Итоги встречи</label>
+        <textarea 
+          [(ngModel)]="formData.outcome" 
+          name="outcome"
+          rows="2"
+          placeholder="Что обсудили, какие договорённости достигнуты?"></textarea>
+        <small class="field-hint">Заполняется после проведения встречи</small>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()">Отмена</button>
+        <button type="submit" class="btn-primary" [disabled]="loading || loadingData">
+          {{ loading ? (isEditMode ? 'Сохранение...' : 'Создание...') : (isEditMode ? 'Сохранить' : 'Назначить встречу') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

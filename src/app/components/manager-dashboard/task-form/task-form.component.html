@@ -1,0 +1,89 @@
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <button class="btn-back" (click)="cancel()">
+        <i class="fas fa-arrow-left"></i> Назад
+      </button>
+      <h2>Новая follow-up задача</h2>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <!-- Выбор сделки -->
+      <div class="form-group">
+        <label>Сделка *</label>
+        <select [(ngModel)]="formData.dealId" name="dealId" required>
+          <option [value]="0" disabled>-- Выберите сделку --</option>
+          <option *ngFor="let deal of deals" [value]="deal.id">
+            {{ deal.dealNumber }} - {{ deal.title }} ({{ deal.clientName }})
+          </option>
+        </select>
+        <div *ngIf="loadingDeals" class="loading-text">
+          <i class="fas fa-spinner fa-spin"></i> Загрузка сделок...
+        </div>
+        <div *ngIf="deals.length === 0 && !loadingDeals" class="warning-text">
+          ⚠️ Нет доступных сделок. Сначала создайте сделку.
+        </div>
+      </div>
+
+      <!-- Тип действия -->
+      <div class="form-group">
+        <label>Тип действия *</label>
+        <select [(ngModel)]="formData.actionType" name="actionType" required>
+          <option value="">Выберите тип</option>
+          <option value="Звонок">Звонок клиенту</option>
+          <option value="Письмо">Отправить письмо</option>
+          <option value="КП">Отправить КП</option>
+          <option value="Договор">Подготовить договор</option>
+          <option value="Встреча">Назначить встречу</option>
+          <option value="Другое">Другое</option>
+        </select>
+      </div>
+
+      <!-- Описание задачи -->
+      <div class="form-group">
+        <label>Описание задачи *</label>
+        <textarea 
+          [(ngModel)]="formData.description" 
+          name="description"
+          rows="3"
+          placeholder="Что нужно сделать?"
+          required></textarea>
+      </div>
+
+      <!-- Срок выполнения и приоритет -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Срок выполнения</label>
+          <input 
+            type="date" 
+            [(ngModel)]="formData.dueDate"
+            name="dueDate"
+            required>
+        </div>
+
+        <div class="form-group half">
+          <label>Приоритет</label>
+          <select [(ngModel)]="formData.priority" name="priority">
+            <option [value]="0">Низкий</option>
+            <option [value]="1">Средний</option>
+            <option [value]="2">Высокий</option>
+            <option [value]="3">Критический</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ошибки -->
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Кнопки -->
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()">Отмена</button>
+        <button type="submit" class="btn-primary" [disabled]="loading || loadingDeals">
+          {{ loading ? 'Создание...' : 'Создать задачу' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

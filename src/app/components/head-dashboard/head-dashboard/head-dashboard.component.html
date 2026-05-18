@@ -1,0 +1,555 @@
+<div class="app-layout">
+  <!-- Сайдбар -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <div class="logo-title">
+        <i class="fas fa-code"></i> 
+        <span>КОДЭ CRM</span>
+      </div>
+      <div class="live-datetime">
+        <i class="far fa-clock"></i> {{ currentDateTime }}
+      </div>
+    </div>
+    
+    <div class="nav-menu">
+      <div class="nav-item" [class.active]="currentSection === 'analytics'" (click)="setSection('analytics')">
+        <i class="fas fa-chart-pie"></i> <span>Аналитика & KPI</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'forecast'" (click)="setSection('forecast')">
+        <i class="fas fa-chart-line"></i> <span>Прогноз выручки</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'all-deals'" (click)="setSection('all-deals')">
+        <i class="fas fa-handshake"></i> <span>Все сделки</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'stalled'" (click)="setSection('stalled')">
+        <i class="fas fa-hourglass-half"></i> <span>Зависшие сделки</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'clients'" (click)="setSection('clients')">
+        <i class="fas fa-users"></i> <span>Все клиенты</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'settings'" (click)="setSection('settings')">
+        <i class="fas fa-cog"></i> <span>Настройки</span>
+      </div>
+    </div>
+    
+    <div class="user-footer">
+      <div class="avatar">{{ getInitials() }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ currentUser?.fullName }}</div>
+        <div class="user-role">Руководитель отдела продаж</div>
+      </div>
+      <button class="btn-logout-sidebar" (click)="logout()" title="Выйти">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="main-content">
+    <!-- Аналитика -->
+    @if (currentSection === 'analytics') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-chart-pie"></i> Аналитика и KPI менеджеров</h1>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-title">Общая выручка (мес)</div>
+            <div class="stat-number">{{ totalRevenueFormatted }}</div>
+            <div class="stat-change positive">↑ +{{ conversionRate }}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Конверсия в сделку</div>
+            <div class="stat-number">{{ conversionRate }}%</div>
+            <div class="stat-desc">средняя по отделу</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Средний чек</div>
+            <div class="stat-number">{{ averageCheckFormatted }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Новых лидов</div>
+            <div class="stat-number">{{ newLeadsCount }}</div>
+          </div>
+        </div>
+        
+        <div class="two-cols">
+          <div class="col">
+            <div class="widget">
+              <h3><i class="fas fa-funnel-dollar"></i> Воронка продаж</h3>
+              @for (stage of funnelData; track stage.stage) {
+                <div class="funnel-step">
+                  <span>{{ stage.stage }}</span>
+                  <span>{{ stage.count }} сделок <span class="conv">(конверсия {{ stage.conv }})</span></span>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="col">
+            <div class="widget">
+              <h3><i class="fas fa-trophy"></i> KPI менеджеров</h3>
+              <table class="kpi-table">
+                <thead>
+                  <tr><th>Менеджер</th><th>Сумма закрытых</th><th>Конверсия</th><th>Сделок</th></tr>
+                </thead>
+                <tbody>
+                  @for (manager of managersPerformance; track manager.name) {
+                    <tr>
+                      <td>{{ manager.name }}</td>
+                      <td>{{ manager.sumFormatted }}</td>
+                      <td>{{ manager.conv }}</td>
+                      <td>{{ manager.wonDeals }}/{{ manager.dealsCount }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <button class="btn-sm mt-3" (click)="exportKpiToExcel()"><i class="fas fa-file-excel"></i> Экспорт в Excel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Прогноз выручки -->
+    @if (currentSection === 'forecast') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-chart-line"></i> Прогноз выручки</h1>
+        </div>
+  
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-title">Сумма сделок «КП отправлено»</div>
+              <div class="stat-number">{{ forecastData.kpStageSumFormatted }}</div>
+              <div class="stat-desc">коэф. {{ forecastData.kpCoeff }} (вероятность {{ (forecastData.kpCoeff * 100).toFixed(0) }}%)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">Сумма сделок «Переговоры»</div>
+              <div class="stat-number">{{ forecastData.negotiationSumFormatted }}</div>
+              <div class="stat-desc">коэф. {{ forecastData.negotiationCoeff }} (вероятность {{ (forecastData.negotiationCoeff * 100).toFixed(0) }}%)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">Итоговый прогноз</div>
+              <div class="stat-number">{{ forecastData.totalForecastFormatted }}</div>
+              <div class="stat-desc">Вероятная выручка</div>
+            </div>
+          </div>
+        
+        <div class="widget">
+          <h3>Детали расчёта</h3>
+          <div class="forecast-formula">
+            Формула: (Сумма КП × {{ forecastData.kpCoeff }}) + (Сумма переговоры × {{ forecastData.negotiationCoeff }}) = {{ forecastData.totalForecastFormatted }}
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Все сделки -->
+    @if (currentSection === 'all-deals') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-handshake"></i> Все сделки</h1>
+          <button class="btn-primary" (click)="exportAllDealsToExcel()"><i class="fas fa-file-excel"></i> Экспорт в Excel</button>
+        </div>
+        
+        <div class="widget">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input 
+              type="text" 
+              [(ngModel)]="searchTerm" 
+              placeholder="Поиск по названию/клиенту/менеджеру..."
+              class="search-input">
+          </div>
+          
+          @for (deal of filteredDeals; track deal.id) {
+          <div class="deal-item" (click)="openDeal(deal.id)">
+            <div class="deal-info">
+              <strong>{{ deal.title }}</strong>
+              <span class="deal-client">{{ deal.clientName }}</span>
+            </div>
+            <div class="deal-meta">
+              <span class="deal-amount">{{ formatAmount(deal.plannedAmount) }}</span>
+              <span class="deal-manager">{{ deal.managerName }}</span>
+              <span class="status-badge" [ngClass]="getStatusClass(deal.statusName)">{{ deal.statusName }}</span>
+              <button class="btn-icon delete-deal" (click)="deleteDeal($event, deal.id, deal.title)" title="Удалить сделку">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </div>
+          }
+          
+          @if (filteredDeals.length === 0) {
+            <div class="empty-state">Сделок не найдено</div>
+          }
+          
+          <div class="mt-3 total-count">Всего активных сделок: {{ filteredDeals.length }}</div>
+        </div>
+      </div>
+    }
+
+    <!-- Зависшие сделки -->
+    @if (currentSection === 'stalled') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-hourglass-half"></i> Зависшие сделки</h1>
+          <button class="btn-primary" (click)="exportStalledToExcel()">
+            <i class="fas fa-file-excel"></i> Экспорт в Excel
+          </button>
+        </div>
+        
+        <div class="widget">
+          @for (deal of stalledDeals; track deal.id) {
+            <div class="stalled-item">
+              <div class="stalled-info">
+                <strong>{{ deal.name }}</strong>
+                <span class="stalled-client">{{ deal.clientName }}</span>
+                <div class="stalled-details">
+                  Менеджер: {{ deal.manager }} | Статус: {{ deal.status }} | {{ deal.days }} дней без изменений
+                </div>
+                <div class="stalled-issue">{{ deal.issue }}</div>
+              </div>
+              <div class="stalled-actions">
+                <button class="btn-sm">Назначить проверку</button>
+                <button class="btn-sm">Взять на контроль</button>
+              </div>
+            </div>
+          }
+          @if (stalledDeals.length === 0) {
+            <div class="empty-state">Зависших сделок нет</div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Все клиенты -->
+    @if (currentSection === 'clients') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-users"></i> Все клиенты</h1>
+          <div class="header-buttons">
+            <button class="btn-primary" (click)="exportClientsToExcel()">
+              <i class="fas fa-file-excel"></i> Экспорт в Excel
+            </button>
+            <button class="btn-primary" (click)="openClientModal()">
+              <i class="fas fa-plus"></i> Добавить клиента
+            </button>
+          </div>
+        </div>
+        
+        <!-- Фильтры -->
+        <div class="filters-bar">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input 
+              type="text" 
+              [(ngModel)]="clientSearchTerm"
+              (input)="filterClients()"
+              placeholder="Поиск по названию, email, телефону..."
+              class="search-input">
+          </div>
+          <div class="type-filter">
+            <div class="custom-select" (click)="toggleDropdown($event)">
+              <div class="select-trigger">
+                <i class="fas fa-filter"></i>
+                <span class="select-value">{{ selectedTypeLabel }}</span>
+                <i class="fas fa-chevron-down" [class.rotated]="isDropdownOpen"></i>
+              </div>
+              <div class="select-dropdown" *ngIf="isDropdownOpen">
+                <div class="select-option" (click)="selectType('all')">
+                  <i class="fas fa-list"></i> Все типы
+                </div>
+                <div class="select-option" (click)="selectType('legal')">
+                  <i class="fas fa-building"></i> Юридические лица
+                </div>
+                <div class="select-option" (click)="selectType('physical')">
+                  <i class="fas fa-user"></i> Физические лица
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Загрузка -->
+        @if (loadingClients) {
+          <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i> Загрузка клиентов...
+          </div>
+        }
+
+        <!-- Список клиентов -->
+        @if (!loadingClients) {
+          <div class="clients-grid">
+            @for (client of filteredClients; track client.id) {
+              <div class="client-card">
+                <div class="client-header">
+                  <div class="client-type">
+                    {{ getTypeLabel(client.type) }}
+                  </div>     
+                  <div class="client-actions">
+                    <button class="btn-icon" (click)="editClient(client)" title="Редактировать">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-icon delete" (click)="deleteClient(client.id, client.fullName)" title="Удалить">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="client-name">
+                  <h3>{{ client.fullName }}</h3>
+                  <span class="deals-count" (click)="viewClientDeals(client.id)">
+                    <i class="fas fa-handshake"></i> {{ client.dealsCount }} сделок
+                  </span>
+                </div>
+                
+                <div class="client-details">
+                  @if (client.inn) {
+                    <div class="detail-item">
+                      <i class="fas fa-id-card"></i>
+                      <span>ИНН: {{ client.inn }}</span>
+                    </div>
+                  }
+                  @if (client.kpp) {
+                    <div class="detail-item">
+                      <i class="fas fa-building"></i>
+                      <span>КПП: {{ client.kpp }}</span>
+                    </div>
+                  }
+                  @if (client.phone) {
+                    <div class="detail-item">
+                      <i class="fas fa-phone"></i>
+                      <a href="tel:{{ client.phone }}">{{ client.phone }}</a>
+                    </div>
+                  }
+                  @if (client.email) {
+                    <div class="detail-item">
+                      <i class="fas fa-envelope"></i>
+                      <a href="mailto:{{ client.email }}">{{ client.email }}</a>
+                    </div>
+                  }
+                  @if (client.legalAddress) {
+                    <div class="detail-item">
+                      <i class="fas fa-map-marker-alt"></i>
+                      <span title="{{ client.legalAddress }}">Юр. адрес: {{ truncateText(client.legalAddress, 50) }}</span>
+                    </div>
+                  }
+                </div>
+                
+                <div class="client-footer">
+                  <span class="created-date">
+                    <i class="far fa-calendar-alt"></i> 
+                    Создан: {{ client.createdAt | date:'dd.MM.yyyy' }}
+                  </span>
+                  <span class="source">
+                    <i class="fas fa-info-circle"></i> 
+                    {{ client.source === 'FromEmail' ? 'Из письма' : (client.source === 'Manual' ? 'Ручное создание' : 'Импорт') }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Пустое состояние -->
+        @if (!loadingClients && filteredClients.length === 0) {
+          <div class="empty-state">
+            <i class="fas fa-users-slash"></i>
+            <h3>Клиенты не найдены</h3>
+            <p>Попробуйте изменить параметры поиска или добавьте нового клиента</p>
+            <button class="btn-primary" (click)="openClientModal()">Добавить клиента</button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Модальное окно клиента -->
+    @if (showClientModal) {
+      <app-client-form
+        [isEditMode]="isEditMode"
+        [editingClientId]="editingClientId"
+        [clientForm]="clientFormData"
+        (close)="closeClientModal()"
+        (saved)="onClientSaved()">
+      </app-client-form>
+    }
+
+        <!-- Настройки -->
+    @if (currentSection === 'settings') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-cog"></i> Настройки системы</h1>
+        </div>
+
+        <!-- Вкладки настроек -->
+        <div class="settings-tabs">
+          <button class="tab-btn" [class.active]="settingsTab === 'statuses'" (click)="settingsTab = 'statuses'">
+            <i class="fas fa-tag"></i> Статусы сделок
+          </button>
+          <button class="tab-btn" [class.active]="settingsTab === 'forecast'" (click)="settingsTab = 'forecast'">
+            <i class="fas fa-chart-line"></i> Коэффициенты прогноза
+          </button>
+          <button class="tab-btn" [class.active]="settingsTab === 'stalled'" (click)="settingsTab = 'stalled'">
+            <i class="fas fa-hourglass-half"></i> Зависшие сделки
+          </button>
+        </div>
+
+        <!-- Вкладка: Статусы сделок -->
+        @if (settingsTab === 'statuses') {
+          <div class="settings-card">
+            <div class="card-header">
+              <h2><i class="fas fa-tag"></i> Статусы сделок</h2>
+              <div class="header-buttons">
+                <button class="btn-primary" (click)="exportStatusesToExcel()">
+                  <i class="fas fa-file-excel"></i> Экспорт в Excel
+                </button>
+                <button class="btn-primary" (click)="openCreateStatusModal()">
+                  <i class="fas fa-plus"></i> Добавить статус
+                </button>
+              </div>
+            </div>
+            
+            @if (loadingStatuses) {
+              <div class="loading-state">Загрузка статусов...</div>
+            } @else {
+              <div class="statuses-list">
+                @for (status of statuses; track status.id) {
+                  <div class="status-item">
+                    <div class="status-info">
+                      <div class="status-color" [style.backgroundColor]="status.colorHex"></div>
+                      <div class="status-name">
+                        <strong>{{ status.orderNumber }}. {{ status.name }}</strong>
+                        @if (status.isSystem) {
+                          <span class="system-badge">Системный</span>
+                        }
+                        @if (status.isTerminal) {
+                          <span class="terminal-badge">Терминальный</span>
+                        }
+                      </div>
+                      <div class="status-days">
+                        @if (status.maxDays) {
+                          <i class="fas fa-clock"></i> Макс. дней: {{ status.maxDays }}
+                        } @else {
+                          <span class="hint">Без ограничения</span>
+                        }
+                      </div>
+                    </div>
+                    <div class="status-actions">
+                      <button class="btn-icon" (click)="editStatus(status)" title="Редактировать">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      @if (!status.isSystem) {
+                        <button class="btn-icon delete" (click)="deleteStatus(status.id, status.name)" title="Удалить">
+                          <i class="fas fa-trash-alt"></i>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Вкладка: Коэффициенты прогноза -->
+        @if (settingsTab === 'forecast') {
+          <div class="settings-card">
+            <div class="card-header">
+              <h2><i class="fas fa-chart-line"></i> Коэффициенты прогноза выручки</h2>
+            </div>
+            
+            <div class="settings-form">
+              <div class="form-group">
+                <label>Коэффициент для статуса «КП отправлено»</label>
+                <div class="coefficient-input">
+                  <input 
+                    type="range" 
+                    [(ngModel)]="forecastSettings.kpCoefficient" 
+                    min="0" max="1" step="0.05"
+                    class="slider">
+                  <span class="coefficient-value">{{ (forecastSettings.kpCoefficient * 100).toFixed(0) }}%</span>
+                </div>
+                <div class="hint">Вероятность закрытия сделки на этапе «КП отправлено»</div>
+              </div>
+              
+              <div class="form-group">
+                <label>Коэффициент для статуса «Переговоры»</label>
+                <div class="coefficient-input">
+                  <input 
+                    type="range" 
+                    [(ngModel)]="forecastSettings.negotiationCoefficient" 
+                    min="0" max="1" step="0.05"
+                    class="slider">
+                  <span class="coefficient-value">{{ (forecastSettings.negotiationCoefficient * 100).toFixed(0) }}%</span>
+                </div>
+                <div class="hint">Вероятность закрытия сделки на этапе «Переговоры»</div>
+              </div>
+              
+              <div class="form-actions">
+                <button class="btn-primary" (click)="saveForecastSettings()" [disabled]="savingSettings">
+                  {{ savingSettings ? 'Сохранение...' : 'Сохранить настройки' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Вкладка: Зависшие сделки -->
+        @if (settingsTab === 'stalled') {
+          <div class="settings-card">
+            <div class="card-header">
+              <h2><i class="fas fa-hourglass-half"></i> Настройки зависших сделок</h2>
+            </div>
+            <div class="hint">Сделка считается зависшей, если находится в статусе дольше указанного количества дней</div>
+            <div class="hint"></div>
+            <div class="settings-form">
+              <div class="form-group">
+                <label>Максимум дней в статусе «Новый лид»</label>
+                <input type="number" [(ngModel)]="stalledSettings.newLeadMaxDays" class="form-control" min="1" max="30">                
+              </div>
+              
+              <div class="form-group">
+                <label>Максимум дней в статусе «В работе»</label>
+                <input type="number" [(ngModel)]="stalledSettings.inWorkMaxDays" class="form-control" min="1" max="60">
+              </div>
+              
+              <div class="form-group">
+                <label>Максимум дней в статусе «КП отправлено»</label>
+                <input type="number" [(ngModel)]="stalledSettings.kpSentMaxDays" class="form-control" min="1" max="90">
+              </div>
+              
+              <div class="form-group">
+                <label>Максимум дней в статусе «Переговоры»</label>
+                <input type="number" [(ngModel)]="stalledSettings.negotiationsMaxDays" class="form-control" min="1" max="120">
+              </div>
+              
+              <div class="form-group">
+                <label>Максимум дней в статусе «Счёт выставлен»</label>
+                <input type="number" [(ngModel)]="stalledSettings.invoiceSentMaxDays" class="form-control" min="1" max="60">
+              </div>
+              
+              <div class="form-actions">
+                <button class="btn-primary" (click)="saveStalledSettings()" [disabled]="savingSettings">
+                  {{ savingSettings ? 'Сохранение...' : 'Сохранить настройки' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (showStatusModal) {
+      <app-status-modal
+        [isOpen]="showStatusModal"
+        [isEditMode]="isEditStatusMode"
+        [statusForm]="statusForm"
+        (close)="closeStatusModal()"
+        (save)="saveStatus()">
+      </app-status-modal>
+    }
+
+
+  </div>
+</div>

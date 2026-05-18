@@ -1,0 +1,86 @@
+@if (isOpen) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="stopPropagation($event)">
+      <div class="modal-header">
+        <h2>{{ isEditMode ? 'Редактирование статуса' : 'Новый статус' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Название статуса -->
+        <div class="form-group">
+          <label>Название статуса <span class="required">*</span></label>
+          <input 
+            type="text" 
+            [(ngModel)]="statusForm.name" 
+            class="form-control" 
+            placeholder="Например: Договор подписан"
+            autofocus>
+          <div class="hint">Название будет отображаться в воронке продаж</div>
+        </div>
+        
+        <!-- Порядковый номер -->
+        <div class="form-group">
+          <label>Порядковый номер</label>
+          <input 
+            type="number" 
+            [(ngModel)]="statusForm.orderNumber" 
+            class="form-control" 
+            min="1"
+            step="1">
+          <div class="hint">Определяет порядок отображения в воронке продаж (чем меньше номер, тем выше)</div>
+        </div>
+        
+        <!-- Цвет статуса -->
+        <div class="form-group">
+          <label>Цвет статуса</label>
+          <div class="color-row">
+            <input 
+              type="color" 
+              [(ngModel)]="statusForm.colorHex" 
+              class="color-picker">
+            <span class="color-value">{{ statusForm.colorHex }}</span>
+            <div class="color-preview" [style.backgroundColor]="statusForm.colorHex"></div>
+          </div>
+          <div class="hint">Цвет будет использоваться для визуального выделения статуса</div>
+        </div>
+        
+        <!-- Максимум дней -->
+        <div class="form-group">
+          <label>Максимум дней в статусе</label>
+          <input 
+            type="number" 
+            [(ngModel)]="statusForm.maxDays" 
+            class="form-control" 
+            min="1"
+            placeholder="Оставьте пустым для безлимита">
+          <div class="hint">
+            <i class="fas fa-info-circle"></i> 
+            Сделка будет считаться "зависшей", если находится в этом статусе дольше указанного количества дней
+          </div>
+        </div>
+        
+        <!-- Терминальный статус -->
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="statusForm.isTerminal">
+            <span>Терминальный статус</span>
+          </label>
+          <div class="hint">
+            <i class="fas fa-info-circle"></i> 
+            Сделки в терминальных статусах считаются завершёнными (например, "Закрыта успех", "Закрыта проигрыш")
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">
+          <i class="fas fa-times"></i> Отмена
+        </button>
+        <button class="btn-primary" (click)="onSave()">
+          <i class="fas fa-save"></i> {{ isEditMode ? 'Сохранить' : 'Создать' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

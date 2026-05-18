@@ -1,0 +1,76 @@
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'Редактирование клиента' : 'Новый клиент' }}</h2>
+      <button class="modal-close" (click)="closeModal()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Тип клиента *</label>
+          <select [(ngModel)]="localForm.type" class="form-control">
+            <option [value]="0">Юридическое лицо</option>
+            <option [value]="1">Физическое лицо</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label>Полное наименование *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="localForm.fullName" 
+            class="form-control" 
+            placeholder="ООО Ромашка / Иванов Иван">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group half">
+          <label>ИНН</label>
+          <input type="text" [(ngModel)]="localForm.inn" class="form-control" placeholder="ИНН">
+        </div>
+        <div class="form-group half" *ngIf="localForm.type === 0">
+          <label>КПП</label>
+          <input type="text" [(ngModel)]="localForm.kpp" class="form-control" placeholder="КПП">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Телефон</label>
+          <input type="tel" [(ngModel)]="localForm.phone" class="form-control" placeholder="+7 (999) 123-45-67">
+        </div>
+        <div class="form-group half">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="localForm.email" class="form-control" placeholder="client@example.com">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Юридический адрес</label>
+        <input type="text" [(ngModel)]="localForm.legalAddress" class="form-control" placeholder="Юридический адрес">
+      </div>
+      
+      <div class="form-group">
+        <label>Фактический адрес</label>
+        <input type="text" [(ngModel)]="localForm.actualAddress" class="form-control" placeholder="Фактический адрес">
+      </div>
+      
+      <div class="form-group">
+        <label>Комментарий</label>
+        <textarea [(ngModel)]="localForm.comment" class="form-control" rows="3" placeholder="Дополнительная информация"></textarea>
+      </div>
+      
+      <div *ngIf="error" class="alert alert-danger">
+        {{ error }}
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeModal()">Отмена</button>
+      <button class="btn-primary" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Сохранение...' : (isEditMode ? 'Сохранить' : 'Создать') }}
+      </button>
+    </div>
+  </div>
+</div>

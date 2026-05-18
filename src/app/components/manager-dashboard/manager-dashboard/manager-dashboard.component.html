@@ -1,0 +1,430 @@
+<div class="app-layout">
+  <!-- Сайдбар -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <div class="logo-title">
+        <i class="fas fa-code"></i> 
+        <span>КОДЭ CRM</span>
+      </div>
+      <div class="live-datetime">
+        <i class="far fa-clock"></i> {{ currentDateTime }}
+      </div>
+    </div>
+    
+    <div class="nav-menu">
+      <div class="nav-item" [class.active]="currentSection === 'dashboard'" (click)="setSection('dashboard')">
+        <i class="fas fa-tachometer-alt"></i> <span>Дашборд</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'calendar'" (click)="setSection('calendar')">
+        <i class="fas fa-calendar-alt"></i> <span>Календарь встреч</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'tasks'" (click)="setSection('tasks')">
+        <i class="fas fa-tasks"></i> <span>Мои задачи</span>
+      </div>
+      <div class="nav-item" [class.active]="currentSection === 'deals'" (click)="setSection('deals')">
+        <i class="fas fa-handshake"></i> <span>Мои сделки</span>
+      </div>
+    </div>
+    
+    <div class="user-footer">
+      <div class="avatar">{{ getInitials() }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ currentUser?.fullName }}</div>
+        <div class="user-role">Менеджер по продажам</div>
+      </div>
+      <button class="btn-logout-sidebar" (click)="logout()" title="Выйти">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="main-content">
+    <!-- DASHBOARD -->
+    @if (currentSection === 'dashboard') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-tachometer-alt"></i> Дашборд менеджера</h1>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+            <div class="stat-info">
+              <div class="stat-value">{{ deals.length }}</div>
+              <div class="stat-label">Активных сделок</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-ruble-sign"></i></div>
+            <div class="stat-info">
+              <div class="stat-value">{{ formatAmount(totalAmount) }}</div>
+              <div class="stat-label">Плановая сумма</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+            <div class="stat-info">
+              <div class="stat-value">{{ pendingTasksCount }}</div>
+              <div class="stat-label">Активных задач</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+              <div class="stat-value">{{ overdueTasks.length }}</div>
+              <div class="stat-label">Просроченных задач</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="two-cols">
+          <div class="col-left">
+            <div class="widget">
+              <div class="flex-between">
+                <h3>Мои сделки</h3>
+                <button class="btn-sm btn-primary" (click)="createDeal()">+ Добавить сделку</button>
+              </div>
+              @for (deal of recentDeals; track deal.id) {
+                <div class="deal-item">
+                  <div>
+                    <strong>{{ deal.title }}</strong>
+                    <br>
+                    <span class="deal-details">{{ formatAmount(deal.plannedAmount) }} | {{ deal.createdAt | date:'dd.MM.yyyy' }}</span>
+                  </div>
+                  <span class="status-badge" [ngClass]="getStatusClass(deal.statusName)">{{ deal.statusName }}</span>
+                </div>
+              }
+              @if (recentDeals.length === 0) {
+                <div class="empty-state">Нет активных сделок</div>
+              }
+              <button class="btn-sm mt-3" (click)="setSection('deals')">Все сделки →</button>
+            </div>
+            
+            <div class="widget">
+              <div class="flex-between">
+                <h3>Мои задачи</h3>
+                <button class="btn-sm btn-primary" (click)="createTask()">+ Добавить задачу</button>
+              </div>
+              @for (task of recentTasks; track task.id) {
+              <div class="task-item">
+                <div>
+                  <strong>{{ task.description }}</strong>
+                  <div class="task-type" *ngIf="task.actionType && task.actionType !== 'Выберите тип'">
+                    Тип: {{ task.actionType }}
+                  </div>
+                  <div class="task-company">
+                    <i class="fas fa-building"></i> 
+                    {{ task.clientName || 'Клиент не указан' }} → {{ task.dealTitle }}
+                  </div>
+                </div>
+                <div class="task-meta">Срок: {{ task.dueDate | date:'dd.MM.yyyy' }} | Приоритет: {{ getPriorityName(task.priority) }}</div>
+              </div>
+              }
+              @if (recentTasks.length === 0) {
+                <div class="empty-state">Нет активных задач</div>
+              }
+              <button class="btn-sm mt-3" (click)="setSection('tasks')">Все задачи →</button>
+            </div>
+          </div>
+          
+          <div class="col-right">
+            <!-- Календарь -->
+            <div class="widget">
+              <div class="flex-between">
+                <h3>Календарь</h3>
+              </div>
+              <div class="calendar-mini-grid">
+                @for (day of weekDays; track day) {
+                  <div class="weekday">{{ day }}</div>
+                }
+              </div>
+              <div class="calendar-mini-grid">
+                @for (day of monthDays; track day) {
+                  <div [class]="getDayClass(day)" [attr.title]="getDayTooltip(day)" class="cal-day">
+                    {{ day }}
+                  </div>
+                }
+              </div>
+              <div class="calendar-legend">
+                <div class="legend-item">
+                  <span class="legend-color today-color"></span>
+                  <span>Сегодня</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color tasks-color"></span>
+                  <span>Есть задачи</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color meetings-color"></span>
+                  <span>Есть встречи</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color both-color"></span>
+                  <span>Задачи + Встречи</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Мои встречи -->
+            <div class="widget">
+              <div class="flex-between">
+                <h3>Мои встречи</h3>
+                <button class="btn-sm btn-primary" (click)="createMeeting()">+ Назначить</button>
+              </div>
+              @if (upcomingMeetings.length === 0) {
+                <div class="empty-state">
+                  <i class="fas fa-calendar-day"></i>
+                  <p>Нет запланированных встреч</p>
+                </div>
+              }
+              @for (meeting of upcomingMeetings; track meeting.id) {
+                <div class="meeting-item">
+                  <div class="meeting-icon">{{ getMeetingTypeIcon(meeting.type) }}</div>
+                  <div class="meeting-content">
+                    <div class="meeting-title">{{ meeting.title }}</div>
+                    <div class="meeting-deal">{{ meeting.dealTitle }}</div>
+                    <div class="meeting-time">
+                      <i class="far fa-clock"></i> {{ formatMeetingDate(meeting.startTime) }}
+                    </div>
+                  </div>
+                  <div class="meeting-status" [class]="meeting.type.toLowerCase()">
+                    {{ meeting.type === 'Offline' ? 'Офлайн' : (meeting.type === 'Online' ? 'Онлайн' : 'Звонок') }}
+                  </div>
+                </div>
+              }
+              <button class="btn-sm mt-3" (click)="setSection('calendar')">Все встречи →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+<!-- КАЛЕНДАРЬ ВСТРЕЧ -->
+    @if (currentSection === 'calendar') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-calendar-alt"></i> Календарь встреч</h1>
+          <button class="btn-sm btn-primary" (click)="createMeeting()">Назначить встречу</button>
+        </div>
+        
+        <div class="widget">
+          <h3>Календарь</h3>
+          <div class="calendar-mini-grid">
+            @for (day of weekDays; track day) {
+              <div class="weekday">{{ day }}</div>
+            }
+          </div>
+          <div class="calendar-mini-grid">
+            @for (day of monthDays; track day) {
+              <div 
+                class="cal-day" 
+                [class.today]="isToday(day)"
+                [class.has-tasks]="calendarData.get(day)?.hasTasks"
+                [class.has-meetings]="calendarData.get(day)?.hasMeetings"
+                [class.has-both]="calendarData.get(day)?.hasTasks && calendarData.get(day)?.hasMeetings"
+                [attr.title]="getDayTooltip(day)">
+                {{ day }}
+              </div>
+            }
+          </div>
+          <div class="calendar-legend">
+            <div class="legend-item"><span class="legend-color today-color"></span><span>Сегодня</span></div>
+            <div class="legend-item"><span class="legend-color tasks-color"></span><span>Есть задачи</span></div>
+            <div class="legend-item"><span class="legend-color meetings-color"></span><span>Есть встречи</span></div>
+            <div class="legend-item"><span class="legend-color both-color"></span><span>Задачи + Встречи</span></div>
+          </div>
+        </div>
+        
+        <div class="widget">
+          <h3>Ближайшие встречи</h3>
+          @if (allMeetings.length === 0) {
+            <div class="empty-state">Нет запланированных встреч</div>
+          }
+          @for (meeting of allMeetings; track meeting.id) {
+            <div class="meeting-item">
+              <div class="meeting-icon">{{ getMeetingTypeIcon(meeting.type) }}</div>
+              <div class="meeting-content">
+                <div class="meeting-title">{{ meeting.title }}</div>
+                <div class="meeting-deal">
+                  <i class="fas fa-building"></i> {{ meeting.clientName || 'Клиент не указан' }} → {{ meeting.dealTitle }}
+                </div>
+                <div class="meeting-time">
+                  <i class="far fa-clock"></i> {{ formatMeetingDate(meeting.startTime) }}
+                </div>
+              </div>
+              <div class="meeting-status" [class]="meeting.type.toLowerCase()">
+                {{ meeting.type === 'Offline' ? 'Офлайн' : (meeting.type === 'Online' ? 'Онлайн' : 'Звонок') }}
+              </div>
+              <div class="meeting-actions">
+                <button class="btn-icon" (click)="editMeeting(meeting.id)" title="Редактировать">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon delete" (click)="deleteMeeting(meeting.id)" title="Удалить">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- МОИ ЗАДАЧИ -->
+    @if (currentSection === 'tasks') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-tasks"></i> Мои задачи</h1>
+          <button class="btn-sm btn-primary" (click)="createTask()">Создать задачу</button>
+        </div>        
+        
+        <div class="widget">
+          <h3>Невыполненные задачи ({{ pendingTasksCount }})</h3>
+          @for (task of pendingTasks; track task.id) {
+            <div class="task-card" [class.editing]="editingTaskId === task.id">
+              @if (editingTaskId !== task.id) {
+                <!-- Режим просмотра -->
+                <div class="task-header">
+                  <div>
+                    <strong>{{ task.description }}</strong>
+                    <div class="task-company">
+                      <i class="fas fa-building"></i> {{ task.clientName }} | {{ task.dealTitle }}
+                    </div>
+                  </div>
+                  <span class="priority-badge" [ngClass]="getPriorityClass(task.priority)">{{ getPriorityName(task.priority) }}</span>
+                </div>
+                <div class="task-meta">Срок: {{ task.dueDate | date:'dd.MM.yyyy' }}</div>
+                <div class="task-actions">
+                  <button class="btn-sm" (click)="completeTask(task.id)">Выполнить</button>
+                  <button class="btn-sm" (click)="startEditTask(task)">Изменить</button>
+                </div>
+              } @else {
+                <!-- Режим редактирования -->
+                <div class="task-edit-form">
+                  <div class="form-group">
+                    <label>Описание задачи</label>
+                    <textarea 
+                      [(ngModel)]="editTaskDescription" 
+                      class="edit-input"
+                      rows="2"
+                      placeholder="Описание задачи"></textarea>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group half">
+                      <label>Срок выполнения</label>
+                      <input 
+                        type="date" 
+                        [(ngModel)]="editTaskDueDate" 
+                        class="edit-input">
+                    </div>
+                    <div class="form-group half">
+                      <label>Приоритет</label>
+                      <select [(ngModel)]="editTaskPriority" class="edit-input">
+                        <option [value]="0">Низкий</option>
+                        <option [value]="1">Средний</option>
+                        <option [value]="2">Высокий</option>
+                        <option [value]="3">Критический</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="edit-actions">
+                    <button class="btn-sm btn-save" (click)="saveEditTask(task.id)">Сохранить</button>
+                    <button class="btn-sm" (click)="cancelEditTask()">Отмена</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          @if (pendingTasks.length === 0) {
+            <div class="empty-state">Нет невыполненных задач</div>
+          }
+        </div>
+    
+        @if (hasOverdueTasks) {
+          <div class="widget warning">
+            <h3>Просроченные задачи ({{ overdueTasks.length }})</h3>
+            @for (task of overdueTasks; track task.id) {
+              <div class="task-card overdue">
+                <div>
+                  <strong>{{ task.description }}</strong>
+                  <div class="task-company">
+                    <i class="fas fa-building"></i> {{ task.clientName }} | {{ task.dealTitle }}
+                  </div>
+                </div>
+                <div class="task-meta">Срок был: {{ task.dueDate | date:'dd.MM.yyyy' }} (просрочено на {{ task.daysOverdue }} дн.)</div>
+                <button class="btn-sm" (click)="completeTask(task.id)">Выполнить</button>
+              </div>
+            }
+          </div>
+        }
+      
+        <div class="widget">
+          <h3>Выполненные задачи (последние)</h3>
+          @if (completedTasks.length === 0) {
+            <div class="empty-state">Нет выполненных задач</div>
+          }
+          @for (task of completedTasks; track task.id) {
+            <div class="deal-item">
+              <div>
+                <span>{{ task.description }}</span>
+                <div class="task-company-small">
+                  <i class="fas fa-building"></i> {{ task.clientName }} | {{ task.dealTitle }}
+                </div>
+              </div>
+              <span>{{ task.completedAt | date:'dd.MM.yyyy' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- СДЕЛКИ -->
+    @if (currentSection === 'deals') {
+      <div>
+        <div class="page-header">
+          <h1><i class="fas fa-handshake"></i>Мои сделки</h1>
+          <button class="btn-sm btn-primary" (click)="createDeal()">Добавить сделку</button>
+        </div>
+        
+        <div class="widget">
+          <div class="filter-bar">
+            <input 
+              type="text" 
+              [(ngModel)]="searchDealTerm"
+              class="search-input"
+              placeholder="Поиск по названию / клиенту...">
+            <select 
+              [(ngModel)]="statusFilter"
+              class="status-select">
+              <option value="all">Все статусы</option>
+              <option value="Новый лид">Новый лид</option>
+              <option value="В работе">В работе</option>
+              <option value="КП отправлено">КП отправлено</option>
+              <option value="Переговоры">Переговоры</option>
+              <option value="Счёт выставлен">Счёт выставлен</option>
+            </select>
+          </div>
+          
+          @if (filteredDeals.length === 0) {
+            <div class="empty-state">Сделок не найдено</div>
+          }
+          @for (deal of filteredDeals; track deal.id) {
+            <div class="deal-item">
+              <div>
+                <strong>{{ deal.title }}</strong>
+                <br>
+                <span class="deal-details">{{ formatAmount(deal.plannedAmount) }} | {{ deal.createdAt | date:'dd.MM.yyyy' }}</span>
+                <br>
+                <span class="deal-client">{{ deal.clientName }}</span>
+              </div>
+              <div class="deal-actions">
+                <span class="status-badge" [ngClass]="getStatusClass(deal.statusName)">{{ deal.statusName }}</span>
+                <button class="btn-sm" (click)="openDeal(deal.id)">Открыть</button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

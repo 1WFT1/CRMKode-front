@@ -1,0 +1,228 @@
+<div class="deal-container">
+  <div *ngIf="loading" class="loading">
+    <i class="fas fa-spinner fa-spin"></i> Загрузка...
+  </div>
+
+  <div *ngIf="!loading && deal" class="deal-card">
+    <div class="breadcrumb">
+    <a (click)="backToList()"><i class="fas fa-arrow-left"></i>Назад к списку сделок</a>
+  </div>
+
+    <div class="card-header">
+      <div class="deal-title">
+        <h2>{{ deal.title }}</h2>
+        <div class="deal-number">№ сделки: {{ deal.dealNumber }}</div>
+      </div>
+      <div class="status-badge" [ngClass]="getStatusClass(deal.statusName)">
+        <i class="fas fa-check-circle"></i> {{ deal.statusName }}
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="info-grid">
+        <!-- Информация о клиенте -->
+        <div class="info-section">
+          <h4><i class="fas fa-building"></i> Информация о клиенте</h4>
+          <div class="info-row">
+            <span class="info-label">Полное наименование:</span>
+            <span class="info-value">{{ deal.clientName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Ответственный менеджер:</span>
+            <div class="manager-edit-container" *ngIf="!isEditingManager">
+              <span class="info-value">{{ deal.managerName }}</span>
+              <!-- Кнопка только для руководителя и администратора -->
+              <button *ngIf="canEditManager" class="btn-icon-small" (click)="startEditManager()" title="Изменить менеджера">
+                <i class="fas fa-pencil-alt"></i>
+              </button>
+            </div>
+            <div class="manager-edit-form" *ngIf="isEditingManager">
+              <select [(ngModel)]="selectedManagerId" class="manager-select-input">
+                <option *ngFor="let manager of managersList" [value]="manager.id">
+                  {{ manager.name }}
+                </option>
+              </select>
+              <div class="edit-actions">
+                <button class="btn-sm btn-save" (click)="saveManagerChange()">Сохранить</button>
+                <button class="btn-sm" (click)="cancelManagerEdit()">Отмена</button>
+              </div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Дата создания:</span>
+            <span class="info-value">{{ deal.createdAt | date:'dd.MM.yyyy' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Источник:</span>
+            <span class="info-value">{{ deal.source === 'FromEmail' ? 'Из письма' : (deal.source === 'Manual' ? 'Ручное создание' : 'Импорт') }}</span>
+          </div>
+        </div>
+        <!-- Параметры сделки -->
+        <div class="info-section">
+          <h4><i class="fas fa-chart-line"></i> Параметры сделки</h4>
+          <div class="info-row">
+            <span class="info-label">Плановая сумма:</span>
+            <span>{{ formatAmount(deal.plannedAmount) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Итоговая сумма:</span>
+            <div *ngIf="!isEditingActualAmount" class="info-value-with-action">
+              <span>{{ formatAmount(deal.actualAmount) }}</span>
+              <button class="btn-icon-small" (click)="startEditActualAmount()" title="Редактировать итоговую сумму">
+                <i class="fas fa-pencil-alt"></i>
+              </button>
+            </div>
+            <div *ngIf="isEditingActualAmount">
+              <input 
+                type="number" 
+                [(ngModel)]="editActualAmountValue" 
+                class="amount-edit-input"
+                placeholder="Введите сумму"
+                step="1000">
+              <div class="edit-actions">
+                <button class="btn-sm btn-save" (click)="saveActualAmount()">Сохранить</button>
+                <button class="btn-sm" (click)="cancelEditActualAmount()">Отмена</button>
+              </div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Валюта:</span>
+            <span>{{ deal.currency }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Время в текущем статусе:</span>
+            <span>{{ deal.daysInCurrentStatus }} дн.</span>
+          </div>
+          <div class="info-row" *ngIf="deal.lossReason">
+            <span class="info-label">Причина проигрыша:</span>
+            <span class="loss-reason">{{ deal.lossReason }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Комментарий -->
+      <div class="info-section" *ngIf="deal.comment || isEditingComment">
+        <h4><i class="fas fa-comment"></i> Комментарий</h4>
+        <div *ngIf="!isEditingComment && deal.comment" class="comment-text">
+          {{ deal.comment }}
+        </div>
+        <div *ngIf="!isEditingComment && !deal.comment" class="comment-text comment-empty">
+          <i class="fas fa-edit"></i> Нет комментария
+        </div>
+        <div *ngIf="isEditingComment">
+          <textarea 
+            [(ngModel)]="editCommentText" 
+            class="comment-edit-input"
+            rows="3"
+            placeholder="Введите комментарий..."></textarea>
+          <div class="comment-actions">
+            <button class="btn-sm btn-save" (click)="saveComment()">Сохранить</button>
+            <button class="btn-sm" (click)="cancelEditComment()">Отмена</button>
+          </div>
+        </div>
+      </div>
+      <!-- Кнопки действий -->
+      <div class="action-buttons">
+        <div class="status-dropdown" (clickOutside)="showStatusDropdown = false">
+          <button class="btn-sm" (click)="toggleStatusDropdown($event)">
+            <i class="fas fa-exchange-alt"></i> Изменить статус
+          </button>
+          <div class="dropdown-menu" *ngIf="showStatusDropdown">
+            <div class="dropdown-header">
+              <span>Выберите новый статус</span>
+              <i class="fas fa-times" (click)="showStatusDropdown = false"></i>
+            </div>
+            <div class="dropdown-item" *ngFor="let status of availableStatuses" 
+                [class.disabled]="status.id === deal.statusId"
+                (click)="selectStatus(status)">
+              <div class="status-color" [style.background]="getStatusColor(status.name)"></div>
+              <span class="status-name">{{ status.name }}</span>
+              <i *ngIf="status.id === deal?.statusId" class="fas fa-check current-status-icon"></i>
+            </div>
+          </div>
+        </div>
+        
+        <button class="btn-sm btn-primary" (click)="generateKp()">
+          <i class="fas fa-file-invoice"></i> Сформировать КП
+        </button>
+        <button class="btn-sm" [class.btn-active]="isEditingComment" (click)="startEditComment()">
+          <i class="fas fa-comment"></i> {{ isEditingComment ? 'Редактирование...' : 'Добавить комментарий' }}
+        </button>
+        <button class="btn-sm" (click)="scheduleMeeting()">
+          <i class="fas fa-calendar-plus"></i> Назначить встречу
+        </button>
+      </div>
+      <!-- Хронология взаимодействий -->
+      <div class="timeline">
+        <h4><i class="fas fa-history"></i> Хронология взаимодействий</h4>
+        
+        <div *ngIf="timelineEvents.length === 0" class="empty-state">
+          Нет записей в истории
+        </div>
+        
+        <!-- Отображаем отсортированные события -->
+        <div *ngFor="let event of timelineEvents" class="timeline-item">
+          <div class="timeline-icon">
+            <i [class]="event.icon"></i>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-date">{{ event.date | date:'dd.MM.yyyy / HH:mm' }}</div>
+            
+            <!-- Событие статуса -->
+            <div *ngIf="event.type === 'status'">
+              <div><strong>Изменение статуса: {{ event.data.oldStatusName || 'Новый' }} → {{ event.data.newStatusName }}</strong></div>
+              <div *ngIf="event.data.comment" class="timeline-comment">Комментарий: {{ event.data.comment }}</div>
+              <div class="timeline-user">Пользователь: {{ event.data.changedByUserName }}</div>
+            </div>
+            
+            <!-- Событие задачи -->
+            <div *ngIf="event.type === 'task'">
+              <div><strong>Создана follow-up задача</strong></div>
+              <div>{{ event.data.description }}</div>
+              <div class="task-meta">
+                Срок: {{ event.data.dueDate | date:'dd.MM.yyyy' }} | 
+                Приоритет: <span [ngClass]="getPriorityClass(event.data.priority)">{{ getPriorityName(event.data.priority) }}</span> |
+                Статус: {{ getStatusName(event.data.status) }}
+              </div>
+              <div *ngIf="event.data.isOverdue" class="task-overdue">⚠️ Просрочено на {{ event.data.daysOverdue }} дн.</div>
+            </div>
+            
+            <!-- Событие встречи -->
+            <div *ngIf="event.type === 'meeting'">
+              <div><strong>Встреча: {{ event.data.title }}</strong></div>
+              <div>Тип: {{ event.data.type === 'Offline' ? 'Офлайн' : (event.data.type === 'Online' ? 'Онлайн' : 'Звонок') }}</div>
+              <div *ngIf="event.data.location" class="timeline-location">
+                <i class="fas fa-map-marker-alt"></i> {{ event.data.location }}
+              </div>
+              <div *ngIf="event.data.videoLink" class="timeline-link">
+                <i class="fas fa-video"></i> <a [href]="event.data.videoLink" target="_blank">{{ event.data.videoLink }}</a>
+              </div>
+              <div *ngIf="event.data.comment" class="timeline-comment">
+                <i class="fas fa-comment"></i> <strong>Комментарий:</strong> {{ event.data.comment }}
+              </div>
+              <div *ngIf="event.data.outcome" class="timeline-outcome">
+                <i class="fas fa-clipboard-list"></i> <strong>Итоги:</strong> {{ event.data.outcome }}
+              </div>
+              <div class="timeline-user">Организатор: {{ event.data.organizerName }}</div>
+            </div>
+
+            <!-- Событие комментария -->
+            <div *ngIf="event.type === 'comment'">
+              <div><strong>Изменение комментария</strong></div>
+              <div>Было: {{ event.data.oldComment }}</div>
+              <div>Стало: {{ event.data.newComment }}</div>
+              <div class="timeline-user">Пользователь: {{ event.data.changedBy }}</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !deal" class="not-found">
+    <i class="fas fa-search"></i>
+    <h3>Сделка не найдена</h3>
+    <button class="btn-primary" (click)="backToList()">Вернуться к списку</button>
+  </div>
+</div>

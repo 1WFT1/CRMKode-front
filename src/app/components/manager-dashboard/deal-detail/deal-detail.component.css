@@ -1,0 +1,609 @@
+/* ========== ОСНОВНЫЕ СТИЛИ КАРТОЧКИ СДЕЛКИ ========== */
+.deal-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px;
+  min-height: 100vh;
+  background: #f0f2f8;
+}
+
+/* ========== ХЛЕБНЫЕ КРОШКИ ========== */
+.breadcrumb {
+  margin-top: 20px;
+  margin-left: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.breadcrumb a {
+  color: #1e293b;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+  opacity: 0.9;
+}
+
+.breadcrumb i {
+  font-size: 12px;
+}
+
+/* ========== КАРТОЧКА СДЕЛКИ ========== */
+.deal-card {
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  border: none;
+}
+
+.card-header {
+  padding: 24px 28px;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  border-bottom: 1px solid #eef2f8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.deal-title h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #1e293b;
+}
+
+.deal-number {
+  font-size: 13px;
+  color: #5b6e8c;
+}
+
+/* ========== СТАТУСЫ ========== */
+.status-badge {
+  padding: 6px 16px;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-new { background: #e0f2fe; color: #0369a1; }
+.status-work { background: #e6f7ec; color: #2b6e3c; }
+.status-success { background: #d1fae5; color: #065f46; }
+.status-lost { background: #fee2e2; color: #991b1b; }
+.status-default { background: #f1f5f9; color: #475569; }
+
+/* ========== ТЕЛО КАРТОЧКИ ========== */
+.card-body {
+  min-height: 850px;
+  padding: 28px;
+}
+
+/* ========== СЕТКА ИНФОРМАЦИИ ========== */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.info-section {
+  background: #f9fbfd;
+  border-radius: 20px;
+  padding: 18px 20px;
+  border: 1px solid #edf2f7;
+}
+
+.info-section h4 {
+  font-size: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-left: 3px solid #2c7da0;
+  padding-left: 12px;
+  color: #1e293b;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf2f7;
+  font-size: 14px;
+}
+
+.info-label {
+  color: #5b6e8c;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.info-value {
+  color: #1e293b;
+  text-align: right;
+  word-break: break-word;
+  max-width: 60%;
+}
+
+.loss-reason {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+/* ========== КОММЕНТАРИЙ ========== */
+.comment-text {
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.5;
+  border: 1px solid #e2e8f0;
+}
+
+.comment-empty {
+  color: #94a3b8;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comment-empty i {
+  color: #cbd5e1;
+}
+
+.comment-edit-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #2c7da0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  background: #f9fbfd;
+}
+
+.comment-edit-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+}
+
+.comment-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ========== РЕДАКТИРОВАНИЕ СУММЫ ========== */
+.info-value-with-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon-small {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 4px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.btn-icon-small:hover {
+  color: #2c7da0;
+  background: #eef2f8;
+}
+
+.amount-edit-input {
+  width: 150px;
+  padding: 8px 12px;
+  border: 2px solid #2c7da0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.amount-edit-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+}
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ========== КНОПКИ ДЕЙСТВИЙ ========== */
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #eef2f8;
+}
+
+.btn-sm {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-sm:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: #1e4a6e;
+  border: none;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #2c7da0;
+}
+
+.btn-active {
+  background: #2c7da0;
+  border-color: #2c7da0;
+  color: white;
+}
+
+.btn-save {
+  background: #2c7da0;
+  border-color: #2c7da0;
+  color: white;
+}
+
+.btn-save:hover {
+  background: #1e4a6e;
+}
+
+/* ========== ВЫПАДАЮЩИЙ СПИСОК СТАТУСОВ ========== */
+.status-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 240px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  margin-top: 8px;
+  overflow: hidden;
+  animation: dropdownFade 0.2s ease;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.dropdown-header i {
+  cursor: pointer;
+  color: #94a3b8;
+  transition: color 0.2s;
+}
+
+.dropdown-header i:hover {
+  color: #ef4444;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.dropdown-item:hover {
+  background: #f8fafc;
+}
+
+.dropdown-item.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #f1f5f9;
+}
+
+.dropdown-item.disabled:hover {
+  background: #f1f5f9;
+}
+
+.status-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.status-name {
+  flex: 1;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.current-status-icon {
+  color: #10b981;
+  font-size: 14px;
+}
+
+.dropdown-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
+/* ========== ВРЕМЕННАЯ ШКАЛА ========== */
+.timeline {
+  margin-top: 28px;
+}
+
+.timeline h4 {
+  font-size: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-left: 3px solid #2c7da0;
+  padding-left: 12px;
+  color: #1e293b;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.timeline-icon {
+  width: 36px;
+  height: 36px;
+  background: #eef3fc;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e4a6e;
+}
+
+.timeline-content {
+  flex: 1;
+}
+
+.timeline-date {
+  font-size: 12px;
+  color: #5b6e8c;
+  margin-bottom: 4px;
+}
+
+.timeline-user {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.timeline-comment {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.timeline-outcome {
+  font-size: 13px;
+  color: #2b6e3c;
+  margin-top: 4px;
+}
+
+.timeline-location,
+.timeline-link {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.timeline-location i,
+.timeline-link i,
+.timeline-comment i,
+.timeline-outcome i {
+  margin-right: 4px;
+  width: 14px;
+}
+
+/* ========== ПРИОРИТЕТЫ ========== */
+.priority-critical {
+  background: #dc2626;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  display: inline-block;
+}
+
+.priority-high {
+  background: #f59e0b;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  display: inline-block;
+}
+
+.priority-medium {
+  background: #3b82f6;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  display: inline-block;
+}
+
+.priority-low {
+  background: #10b981;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  display: inline-block;
+}
+
+.task-meta {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.task-overdue {
+  font-size: 12px;
+  color: #dc2626;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* ========== СОСТОЯНИЯ ЗАГРУЗКИ ========== */
+.loading,
+.not-found {
+  text-align: center;
+  padding: 60px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 28px;
+}
+
+.loading i {
+  font-size: 32px;
+  color: #2c7da0;
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* ========== АДАПТИВ ========== */
+@media (max-width: 700px) {
+  .deal-container {
+    padding: 16px;
+  }
+  
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .btn-sm {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+.manager-edit-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.manager-edit-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.manager-select-input {
+  padding: 6px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  min-width: 160px;
+}
+
+.btn-icon-small {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #2c7da0;
+  transition: all 0.2s;
+}
+
+.btn-icon-small:hover {
+  background: #eef3fc;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 6px;
+}
