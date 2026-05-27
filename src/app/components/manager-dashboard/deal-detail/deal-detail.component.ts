@@ -325,6 +325,8 @@ export class DealDetailComponent implements OnInit {
       comment: this.deal.comment || undefined,
       actualAmount: this.editActualAmountValue || 0
     };
+
+    console.log('Отправка updateRequest:', updateRequest); 
     
     this.dealService.updateDeal(this.deal.id, updateRequest).subscribe({
       next: () => {

@@ -11,8 +11,7 @@ import { EmailMessage } from '../../models/admin/emailmessage.model';
   providedIn: 'root'
 })
 export class AdminService {
-  //private apiUrl = 'https://localhost:7163/api';
-  private apiUrl = 'http://192.168.0.115:5000/api';
+  private apiUrl = 'https://localhost:7163/api';
   
 
   constructor(private http: HttpClient) {}

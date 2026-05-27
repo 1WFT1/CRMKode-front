@@ -43,9 +43,9 @@ export class MeetingFormComponent implements OnInit {
   };
   
   meetingTypes = [
-    { value: 0, label: '🏢 Офлайн (в офисе)', icon: 'fas fa-building' },
-    { value: 1, label: '💻 Онлайн (видеоконференция)', icon: 'fas fa-video' },
-    { value: 2, label: '📞 Телефонный звонок', icon: 'fas fa-phone' }
+    { value: 0, label: 'Офлайн (в офисе)', icon: 'fas fa-building' },
+    { value: 1, label: 'Онлайн (видеоконференция)', icon: 'fas fa-video' },
+    { value: 2, label: 'Телефонный звонок', icon: 'fas fa-phone' }
   ];
   
   reminderOptions = [
